@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop All Fragrance — sm3llywat3r</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"><style>:root{--ink:#121512;--paper:#f3f1eb;--moss:#374139;--line:rgba(18,21,18,.18);--lime:#d9f06e;--muted:#656960}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif}a{color:inherit;text-decoration:none}.nav{height:76px;padding:0 4vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.logo{font:500 20px 'DM Mono';letter-spacing:-1.3px}.back{font:700 10px Manrope;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid;padding-bottom:5px}.hero{padding:70px 4vw;background:var(--moss);color:#f1f1e9}.eyebrow{font:10px 'DM Mono';letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:'— ';color:var(--lime)}h1{font:500 clamp(54px,8vw,112px)/.9 'Playfair Display';letter-spacing:-.065em;margin:20px 0 0}h1 em{color:var(--lime)}main{padding:45px 4vw 100px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:9px;padding-bottom:24px;border-bottom:1px solid var(--line)}input,select{width:100%;border:1px solid var(--line);background:transparent;padding:13px;font:11px Manrope;outline:none}input:focus,select:focus{border-color:var(--moss)}.meta{font:10px 'DM Mono';color:var(--muted);margin:20px 0}.results{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.item{min-height:165px;background:#e9e5da;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:.25s}.item:hover{background:var(--moss);color:#f2f1e9;transform:translateY(-3px)}.item h2{margin:0;font:500 24px/1 'Playfair Display';letter-spacing:-.04em}.item p{font:10px 'DM Mono';color:var(--muted);margin:8px 0}.item:hover p{color:#cad0c5}.prices{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}.format{font:10px 'DM Mono';color:var(--muted)}.item:hover .format{color:var(--lime)}@media(max-width:800px){.filters{grid-template-columns:1fr 1fr}.results{grid-template-columns:1fr}}</style></head><body><header class="nav"><a class="logo" href="./index.html">sm3llywat3r</a><a class="back" href="./index.html">← Home</a></header><section class="hero"><div class="eyebrow">Search the entire edit</div><h1>Follow your<br><em>nose.</em></h1></section><main><section class="filters"><input id="q" placeholder="Search fragrance or house"><select id="brand"><option value="">All houses</option></select><select id="format"><option value="all">Bottle + decant</option><option value="full">Full bottle</option><option value="decant">Decants from 2ml</option></select><select id="max"><option value="">Any price</option><option value="50">Up to €50</option><option value="150">Up to €150</option><option value="300">Up to €300</option></select></section><div class="meta" id="meta">Loading search catalogue…</div><section class="results" id="results"></section></main><script>
+let products=[];
+const euro=n=>'€'+Number(n).toFixed(2);
+const q=document.getElementById('q'),brand=document.getElementById('brand'),format=document.getElementById('format'),max=document.getElementById('max'),results=document.getElementById('results'),meta=document.getElementById('meta');
+function decant(x){return ((x.source/x.ml)*2+30)*.2387}
+function render(){
+ const term=q.value.toLowerCase(),limit=Number(max.value);
+ const shown=products.filter(x=>{
+  const matchesTerm=!term||(x.name+' '+x.brand).toLowerCase().includes(term);
+  const matchesBrand=!brand.value||x.brand===brand.value;
+  const price=format.value==='decant'?decant(x):x.full;
+  const matchesPrice=!limit||price<=limit;
+  return matchesTerm&&matchesBrand&&matchesPrice;
+ });
+ meta.textContent=shown.length+' fragrances found';
+ results.innerHTML=shown.map(x=>{
+  const isDecant=format.value==='decant',price=isDecant?decant(x):x.full;
+  return '<a class="item" href="./'+x.page+'"><div><h2>'+x.name+'</h2><p>'+x.brand+'</p></div><div class="prices"><span>'+euro(price)+'</span><span class="format">'+(isDecant?'from 2ml':'full bottle')+' ↗</span></div></a>';
+ }).join('');
+}
+[q,brand,format,max].forEach(x=>x.addEventListener('input',render));
+fetch('./products.json').then(r=>r.json()).then(data=>{
+ products=data;
+ [...new Set(products.map(x=>x.brand))].sort().forEach(x=>brand.insertAdjacentHTML('beforeend','<option value="'+x+'">'+x+'</option>'));
+ render();
+}).catch(()=>meta.textContent='Unable to load search catalogue.');
+</script></body></html>
